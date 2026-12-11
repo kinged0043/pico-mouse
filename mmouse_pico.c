@@ -1,19 +1,38 @@
-#include <stdio.h>
-#include "pico/stdlib.h"
-#include "pico/multicore.h"
 #include "hardware/pwm.h"
-#include "hardware/spi.h"
+#include "pico/stdlib.h"
+#include "firmware/wheels.h"
 
-#define spi_baud_rate 400000// define whatever baudrate the spi will require
+int main(){
+	stdio_init_all();
 
+	gpio_set_function(left_fwd, GPIO_FUNC_PWM);
+	gpio_set_function(left_rev, GPIO_FUNC_PWM);
+	gpio_set_function(right_fwd, GPIO_FUNC_PWM);
+	gpio_set_function(right_rev, GPIO_FUNC_PWM);
+	
+	uint slice_left = pwm_gpio_to_slice_num(left_fwd);
+	uint slice_right = pwm_gpio_to_slice_num(right_fwd);
 
-int main()
-{   
-    spi_init(spi0, spi_baud_rate);
-    
-    stdio_init_all();
+	pwm_config cfg = pwm_get_default_config();
+	pwm_config_set_clkdiv(&cfg, 1.0f);
+	pwm_set_wrap(&cfg, pwm_wrap);
 
-    while (true) {
-      
-    }
+	pwm_init(slice_left, &cfg, false);
+	pwm_init(slice_right, &cfg, false);
+
+	pwm_set_mask_enabled((1u << slice_left) | (1u << slice_right));
+	while(true){
+		move_forward(16);
+		stop_motor(16);
+		turn_left(8);
+		stop_motor(8);
+		turn_right(8);
+		stop_motor(8);
+	}
 }
+
+/**
+	TODO: implement code for running the motors
+*/
+
+ // for the motors there should be 3 funtions, one to move forward and one for turning left and right each
