@@ -15,7 +15,7 @@ int main(){
 
 	pwm_config cfg = pwm_get_default_config();
 	pwm_config_set_clkdiv(&cfg, 1.0f);
-	pwm_set_wrap(&cfg, pwm_wrap);
+	pwm_config_set_wrap(&cfg, pwm_wrap);
 
 	pwm_init(slice_left, &cfg, false);
 	pwm_init(slice_right, &cfg, false);
@@ -30,9 +30,3 @@ int main(){
 		stop_motor(8);
 	}
 }
-
-/**
-	TODO: implement code for running the motors
-*/
-
- // for the motors there should be 3 funtions, one to move forward and one for turning left and right each
